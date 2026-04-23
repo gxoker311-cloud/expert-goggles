@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Gxokerစနစ်သစ်UBT</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Montserrat:wght@500;700&family=Pyidaungsu:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --industry-blue: #0ea5e9; 
+            --safety-orange: #f97316;
+            --dark-steel: #0f172a;
+            --glass-panel: rgba(30, 41, 59, 0.75);
+            --success-neon: #22c55e;
+            --danger-neon: #ef4444;
+            --rgb-anim: linear-gradient(90deg, #0ea5e9, #f97316, #22c55e, #0ea5e9);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: 'Montserrat', 'Pyidaungsu', sans-serif; }
+        body { margin: 0; background: var(--dark-steel); color: #f1f5f9; overflow: hidden; display: flex; flex-direction: column; height: 100dvh; background-image: radial-gradient(circle at top right, #1e293b, #0f172a); }
+
+        /* 🏗️ Industrial Header */
+        .header { display: flex; align-items: center; background: #020617; height: 55px; padding: 0 15px; position: relative; }
+        .header::after { content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: var(--rgb-anim); background-size: 300%; animation: slide 12s linear infinite; }
+        .brand { font-family: 'Orbitron'; font-weight: 900; color: var(--safety-orange); font-size: 13px; text-shadow: 0 0 10px rgba(249,115,22,0.3); }
+        .timer-display { margin-left: auto; font-family: 'Orbitron'; font-size: 16px; color: var(--industry-blue); }
+
+        .progress-rail { height: 4px; background: #1e293b; width: 100%; }
+        .progress-fill { height: 100%; background: var(--industry-blue); width: 0%; transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+        /* 📱 Interface */
+        .container { display: flex; flex: 1; overflow: hidden; padding: 12px; gap: 12px; }
+        .question-zone { flex: 1.2; background: var(--glass-panel); backdrop-filter: blur(15px); border-radius: 18px; border: 1px solid rgba(255,255,255,0.05); padding: 22px; overflow-y: auto; box-shadow: inset 0 0 20px rgba(0,0,0,0.2); }
+        .q-tag { display: inline-block; padding: 3px 10px; background: var(--safety-orange); color: #000; border-radius: 6px; font-weight: 900; font-size: 10px; font-family: 'Orbitron'; margin-bottom: 12px; }
+        .q-text { font-size: 15px; line-height: 1.8; font-weight: 700; color: #e2e8f0; }
+
+        .answer-zone { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+        .opt-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 15px; border-radius: 14px; cursor: pointer; display: flex; align-items: center; transition: 0.3s; font-size: 14px; }
+        .opt-card:hover { border-color: var(--industry-blue); background: rgba(14, 165, 233, 0.05); }
+        .opt-card.active { background: rgba(14, 165, 233, 0.15); border-color: var(--industry-blue); color: var(--industry-blue); transform: translateX(8px); }
+        .opt-id { width: 24px; height: 24px; border: 1px solid currentColor; border-radius: 7px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 11px; font-weight: 900; }
+
+        /* 🛠️ Controls */
+        .controls { display: flex; height: 75px; background: #020617; padding: 12px; gap: 12px; border-top: 1px solid #1e293b; }
+        .nav-btn { flex: 1; border-radius: 12px; border: none; font-weight: 800; cursor: pointer; font-size: 12px; transition: 0.2s; }
+        .prev-btn { background: #334155; color: #cbd5e1; }
+        .next-btn { background: var(--industry-blue); color: #fff; }
+        .submit-btn { background: var(--safety-orange); color: #000; flex: 1.5; box-shadow: 0 4px 15px rgba(249,115,22,0.3); }
+
+        /* 📊 Dashboard Results */
+        #dashboard { position: fixed; inset: 0; background: var(--dark-steel); z-index: 2000; display: none; flex-direction: column; align-items: center; padding: 30px 15px; overflow-y: auto; }
+        .stat-ring { width: 150px; height: 150px; border: 6px solid var(--industry-blue); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 20px 0; background: rgba(14, 165, 233, 0.05); box-shadow: 0 0 30px rgba(14, 165, 233, 0.2); }
+        .score-txt { font-size: 50px; font-weight: 900; font-family: 'Orbitron'; color: var(--industry-blue); }
+        .review-item { background: #1e293b; border-radius: 14px; width: 100%; max-width: 480px; padding: 16px; margin-bottom: 10px; border-left: 6px solid #475569; }
+        .correct-border { border-left-color: var(--success-neon); }
+        .wrong-border { border-left-color: var(--danger-neon); }
+
+        @keyframes slide { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+        @media (max-width: 768px) { .container { flex-direction: column; } .question-zone { flex: none; height: 48%; } }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="brand">GXOKERစနစ်သစ် UBT Set-46</div>
+        <div class="timer-display" id="clock">20:00</div>
+    </div>
+    <div class="progress-rail"><div class="progress-fill" id="p-bar"></div></div>
+
+    <div class="container">
+        <div class="question-zone">
+            <div class="q-tag" id="q-idx">FIELD 01</div>
+            <div class="q-text" id="q-content">Initializing...</div>
+        </div>
+        <div class="answer-zone" id="opt-container"></div>
+    </div>
+
+    <div class="controls">
+        <button class="nav-btn prev-btn" onclick="step(-1)">PREVIOUS</button>
+        <button class="nav-btn next-btn" onclick="step(1)">NEXT</button>
+        <button class="nav-btn submit-btn" onclick="complete()">SUBMIT WORK</button>
+    </div>
+
+    <div id="dashboard">
+        <h2 style="font-family:'Orbitron'; color: var(--safety-orange);">PRODUCTION REPORT</h2>
+        <div class="stat-ring">
+            <span class="score-txt" id="final-pts">0</span>
+            <span style="font-size:10px; font-weight:900; letter-spacing:2px;">TOTAL SCORE</span>
+        </div>
+        <button class="nav-btn next-btn" style="width:220px; height:50px; flex:none; margin-bottom:30px;" onclick="location.reload()">RE-INITIALIZE</button>
+        <div id="summary-list" style="width:100%; display:flex; flex-direction:column; align-items:center;"></div>
+    </div>
+
+<script>
+    const ubtData = [
+        { q: "1. 원목을 베어내어 가공하거나 산림을 보호하고 관리함으로써 목재 및 관련 자원을 생산하는 산업 분야입니다.", a: ["수산업", "농업", "임업", "축산업"], c: 2 },
+        { q: "2. 각종 원자재에 물리적, 화학적 작용을 가하여 새로운 제품을 생산하는 산업으로, 대한민국 수출의 핵심적인 역할을 담당합니다.", a: ["제조업", "서비스업", "건설업", "유통업"], c: 0 },
+        { q: "3. 토목 공사나 건축 공사를 통해 주택, 상가, 도로, 댐 등 인간 생활에 필요한 구조물을 축조하거나 설치하는 분야입니다.", a: ["가공업", "건설업", "광업", "운수업"], c: 1 },
+        { q: "4. 땅속에 매장된 유용한 광물을 채굴하거나 분리하는 산업으로, 과거에는 석탄 산업이 이 분야의 중심이었습니다.", a: ["어업", "임업", "광업", "농업"], c: 2 },
+        { q: "5. 바다에서 물고기를 포획하거나 인공적으로 기르는 양식업 등을 포함하며, 수산물을 가공하고 유통하는 일을 모두 포함합니다.", a: ["어업", "농업", "임업", "광업"], c: 0 },
+        { q: "6. 가축을 사육하여 고기, 우유, 알, 가죽 등을 생산하는 산업으로, 최근에는 대규모 스마트 팜 시설을 도입하기도 합니다.", a: ["농업", "축산업", "제조업", "서비스업"], c: 1 },
+        { q: "7. 강철판을 자르고 용접하여 거대한 선박이나 해양 플랜트를 건조하는 산업으로, 고도의 기술력과 숙련된 인력이 필요합니다.", a: ["자동차 산업", "조선업", "가구 제조업", "금속 가공업"], c: 1 },
+        { q: "8. 금속 재료에 강한 열을 가하여 녹인 후 두 개의 부품을 접합하거나, 떨어진 부분을 연결하여 고정시키는 고난도 작업입니다.", a: ["절단", "도장", "용접", "연마"], c: 2 },
+        { q: "9. 제품의 표면을 매끄럽게 하거나 광택을 내기 위해 거친 부분을 깎아내거나 다듬는 공정으로 주로 그라인더를 사용합니다.", a: ["연마", "주조", "압출", "포장"], c: 0 },
+        { q: "10. 금속이나 플라스틱을 틀에 넣고 압력을 가하거나 구부려서 원하는 모양으로 변형시키는 금속 가공의 한 형태입니다.", a: ["조립", "프레스", "검사", "출하"], c: 1 },
+        { q: "11. 원료를 가공하여 만든 제품이 소비자에게 전달되기 전, 규격에 맞게 상자에 담거나 겉면을 보호 처리하는 마지막 공정입니다.", a: ["도색", "절곡", "포장", "적재"], c: 2 },
+        { q: "12. 가을이 되어 논과 밭에서 정성껏 키운 쌀, 보리, 과일 등의 농작물을 거두어들이는 행위로 농업에서 가장 보람찬 일입니다.", a: ["파종", "경운", "수확", "시비"], c: 2 },
+        { q: "13. 농작물에 피해를 주는 벌레나 병균을 없애기 위해 약제를 뿌리거나 관리하여 작물의 건강한 성장을 돕는 과정입니다.", a: ["방제", "가지치기", "솎아내기", "비료 주기"], c: 0 },
+        { q: "14. 땅속의 흙을 파헤치거나 건물 부지를 정리하고, 무거운 자재를 들어 옮기는 데 사용하는 건설 현장의 대표적인 중장비입니다.", a: ["굴착기", "지게차", "덤프트럭", "기중기"], c: 0 },
+        { q: "15. 공장에서 완성된 제품을 창고에 쌓거나 차량에 실어 다른 곳으로 보내기 위해 준비하는 과정 전체를 의미합니다.", a: ["입고", "출하", "가공", "도면 설계"], c: 1 },
+        { q: "16. 건물을 지을 때 철근을 엮고 콘크리트를 부어 건물의 뼈대를 세우는 핵심적인 공사 단계입니다.", a: ["마감 공사", "골조 공사", "배관 공사", "전기 공사"], c: 1 },
+        { q: "17. 작물이 자라는 데 필요한 영양분을 공급하기 위해 흙에 뿌려주는 물질로, 화학 성분이나 천연 재료를 사용합니다.", a: ["농약", "비료", "사료", "종자"], c: 1 },
+        { q: "18. 바다 위나 강가에 시설물을 설치하여 물고기나 조개, 김 등을 대량으로 기르고 관리하여 생산하는 사업입니다.", a: ["포획 어업", "양식업", "가공업", "유통업"], c: 1 },
+        { q: "19. 제품을 본격적으로 만들기 전에 설계도에 따라 부품의 치수를 재고 가공할 위치를 표시하는 기초 작업입니다.", a: ["도장", "마킹", "조립", "절단"], c: 1 },
+        { q: "20. 공장의 생산 라인에서 각 공정을 거쳐 만들어진 물건이 최종적으로 결함이 없는지 정밀하게 확인하는 절차입니다.", a: ["수주", "발주", "검사", "반품"], c: 2 }
+    ];
+
+    let current = 0, userAns = Array(20).fill(null), timer = 1200;
+
+    function render() {
+        const item = ubtData[current];
+        document.getElementById('q-idx').innerText = `SECTOR ${current + 1} / 20`;
+        document.getElementById('q-content').innerText = item.q;
+        document.getElementById('opt-container').innerHTML = item.a.map((o, i) => `
+            <div class="opt-card ${userAns[current] === i ? 'active' : ''}" onclick="select(${i})">
+                <div class="opt-id">${i+1}</div>
+                <div>${o}</div>
+            </div>
+        `).join('');
+        document.getElementById('p-bar').style.width = `${(userAns.filter(x => x !== null).length / 20) * 100}%`;
+    }
+
+    function select(i) { userAns[current] = i; render(); }
+    function step(d) { if(current + d >= 0 && current + d < 20) { current += d; render(); } }
+
+    const clock = setInterval(() => {
+        timer--;
+        let m = Math.floor(timer/60), s = timer%60;
+        document.getElementById('clock').innerText = `${m}:${s<10?'0':''}${s}`;
+        if(timer <= 0) complete();
+    }, 1000);
+
+    function complete() {
+        if(!confirm("လုပ်ငန်းစဉ်အားလုံး ပြီးဆုံးပါသလား Boss?")) return;
+        clearInterval(clock);
+        let score = userAns.filter((a, i) => a === ubtData[i].c).length * 5;
+        document.getElementById('final-pts').innerText = score;
+        document.getElementById('dashboard').style.display = 'flex';
+        document.getElementById('summary-list').innerHTML = ubtData.map((d, i) => `
+            <div class="review-item ${userAns[i] === d.c ? 'correct-border' : 'wrong-border'}">
+                <b style="color:var(--industry-blue)">UNIT ${i+1}: ${userAns[i] === d.c ? 'SUCCESS' : 'FAILURE'}</b><br>
+                <span style="font-size:13px; color:var(--success-neon)">Correct: ${d.a[d.c]}</span>
+            </div>
+        `).join('');
+    }
+
+    render();
+</script>
+</body>
+</html>
